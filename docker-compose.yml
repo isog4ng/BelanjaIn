@@ -1,0 +1,89 @@
+version: '3.8'
+
+services:
+  # 1. Database Server
+  db:
+    image: postgres:18
+    environment:
+      POSTGRES_PASSWORD: "12345"
+    ports:
+      - "5432:5432"
+    volumes:
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql
+
+  # 2. Message Broker
+  rabbitmq:
+    image: rabbitmq:4-management
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+
+  # 3. Hasura GraphQL Engine
+  hasura:
+    image: hasura/graphql-engine:v2.40.0
+    ports:
+      - "8080:8080"
+    environment:
+      HASURA_GRAPHQL_DATABASE_URL: postgres://postgres:12345@db:5432/user
+      HASURA_GRAPHQL_ENABLE_CONSOLE: "true"
+    depends_on:
+      - db
+
+  # 4. User Service (Port 8001)
+  user-service:
+    build: .
+    volumes:
+      - ./user-service:/app
+    ports:
+      - "8001:8001"
+    command: sh -c "php artisan config:clear && php artisan serve --host=0.0.0.0 --port=8001"
+    environment:
+      DB_HOST: db
+    depends_on:
+      - db
+
+  # 5. Product Service (Port 8002)
+  product-service:
+    build: .
+    volumes:
+      - ./product-service:/app
+    ports:
+      - "8002:8002"
+    command: sh -c "php artisan config:clear && php artisan serve --host=0.0.0.0 --port=8002"
+    environment:
+      DB_HOST: db
+      QUEUE_CONNECTION: rabbitmq
+      RABBITMQ_HOST: rabbitmq
+    depends_on:
+      - db
+      - rabbitmq
+
+  # 6. Worker untuk Product (Eksekutor RabbitMQ)
+  product-worker:
+    build: .
+    volumes:
+      - ./product-service:/app
+    command: sh -c "php artisan config:clear && php artisan queue:work"
+    environment:
+      DB_HOST: db
+      QUEUE_CONNECTION: rabbitmq
+      RABBITMQ_HOST: rabbitmq
+    depends_on:
+      - rabbitmq
+      - db
+
+  # 7. Order Service (Port 8003)
+  order-service:
+    build: .
+    volumes:
+      - ./order-service:/app
+    ports:
+      - "8003:8003"
+    command: sh -c "php artisan config:clear && php artisan serve --host=0.0.0.0 --port=8003"
+    environment:
+      DB_HOST: db
+      QUEUE_CONNECTION: rabbitmq
+      RABBITMQ_HOST: rabbitmq
+    depends_on:
+      - db
+      - rabbitmq
