@@ -87,3 +87,13 @@ services:
     depends_on:
       - db
       - rabbitmq
+
+  # 8. GraphQL API Gateway
+  graphql-gateway:
+    build: .
+    volumes:
+      - ./graphql:/app
+    ports:
+      - "8000:8000"
+    command: sh -c "php artisan config:clear && php artisan serve --host=0.0.0.0 --port=8000"
+

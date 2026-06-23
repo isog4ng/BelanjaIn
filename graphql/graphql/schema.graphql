@@ -1,0 +1,103 @@
+# Scalar Types
+scalar DateTime @scalar(class: "Nuwave\\Lighthouse\\Schema\\Types\\Scalars\\DateTime")
+
+# ─────────────────────────────────────────────
+# Types
+# ─────────────────────────────────────────────
+type User {
+  id: ID!
+  name: String!
+  email: String!
+  created_at: String
+  updated_at: String
+}
+
+type Product {
+  id: ID!
+  name: String!
+  description: String
+  price: String!
+  stock: Int!
+  created_at: String
+  updated_at: String
+}
+
+type Order {
+  id: ID!
+  user_id: Int!
+  product_id: Int!
+  jumlah_beli: Int!
+  total_harga: Int!
+  status_pesanan: String!
+  created_at: String
+  updated_at: String
+}
+
+# ─────────────────────────────────────────────
+# Input Types
+# ─────────────────────────────────────────────
+input CreateUserInput {
+  name: String!
+  email: String!
+  password: String!
+}
+input UpdateUserInput {
+  id: ID!
+  name: String
+  email: String
+  password: String
+}
+
+input CreateProductInput {
+  name: String!
+  description: String
+  price: String!
+  stock: Int!
+}
+input UpdateProductInput {
+  id: ID!
+  name: String
+  description: String
+  price: String
+  stock: Int
+}
+
+input CreateOrderInput {
+  user_id: Int!
+  product_id: Int!
+  jumlah_beli: Int!
+}
+input UpdateOrderInput {
+  id: ID!
+  status_pesanan: String!
+}
+
+# ─────────────────────────────────────────────
+# Queries
+# ─────────────────────────────────────────────
+type Query {
+  users: [User!]!   @field(resolver: "App\\GraphQL\\Queries\\UserQueries@all")
+  user(id: ID!): User  @field(resolver: "App\\GraphQL\\Queries\\UserQueries@find")
+
+  products: [Product!]!   @field(resolver: "App\\GraphQL\\Queries\\ProductQueries@all")
+  product(id: ID!): Product  @field(resolver: "App\\GraphQL\\Queries\\ProductQueries@find")
+
+  orders: [Order!]!   @field(resolver: "App\\GraphQL\\Queries\\OrderQueries@all")
+  order(id: ID!): Order  @field(resolver: "App\\GraphQL\\Queries\\OrderQueries@find")
+}
+
+# ─────────────────────────────────────────────
+# Mutations
+# ─────────────────────────────────────────────
+type Mutation {
+  createUser(input: CreateUserInput!): User    @field(resolver: "App\\GraphQL\\Mutations\\UserMutations@create")
+  updateUser(input: UpdateUserInput!): User    @field(resolver: "App\\GraphQL\\Mutations\\UserMutations@update")
+  deleteUser(id: ID!): User                    @field(resolver: "App\\GraphQL\\Mutations\\UserMutations@delete")
+
+  createProduct(input: CreateProductInput!): Product   @field(resolver: "App\\GraphQL\\Mutations\\ProductMutations@create")
+  updateProduct(input: UpdateProductInput!): Product   @field(resolver: "App\\GraphQL\\Mutations\\ProductMutations@update")
+  deleteProduct(id: ID!): Product                      @field(resolver: "App\\GraphQL\\Mutations\\ProductMutations@delete")
+
+  createOrder(input: CreateOrderInput!): Order    @field(resolver: "App\\GraphQL\\Mutations\\OrderMutations@create")
+  updateOrder(input: UpdateOrderInput!): Order    @field(resolver: "App\\GraphQL\\Mutations\\OrderMutations@update")
+}

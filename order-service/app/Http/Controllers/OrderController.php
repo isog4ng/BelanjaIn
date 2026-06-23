@@ -14,7 +14,21 @@ class OrderController extends Controller
 
         return response()->json([
             'status' => 'Success',
-            'data' => $orders
+            'data'   => $orders
+        ], 200);
+    }
+
+    public function show($id)
+    {
+        $order = DB::table('orders')->where('id', $id)->first();
+
+        if (!$order) {
+            return response()->json(['message' => 'Pesanan tidak ditemukan'], 404);
+        }
+
+        return response()->json([
+            'status' => 'Success',
+            'data'   => $order
         ], 200);
     }
 
@@ -24,14 +38,14 @@ class OrderController extends Controller
         $productId = $request->input('product_id');
         $jumlahBeli = $request->input('jumlah_beli');
 
-        $userUrl = env('USER_SERVICE_URL', 'http://127.0.0.1:8001');
+        $userUrl = env('USER_SERVICE_URL', 'http://user-service:8001');
         $responseUser = Http::get("{$userUrl}/api/users/{$userId}");
         if ($responseUser->failed()) {
             return response()->json(['message' => 'Gagal checkout: User tidak valid atau tidak ditemukan!'], 404);
         }
         $dataUser = $responseUser->json();
 
-        $productUrl = env('PRODUCT_SERVICE_URL', 'http://127.0.0.1:8002');
+        $productUrl = env('PRODUCT_SERVICE_URL', 'http://product-service:8002');
         $responseProduct = Http::get("{$productUrl}/api/products/{$productId}");
         if ($responseProduct->failed()) {
             return response()->json(['message' => 'Produk tidak ditemukan'], 404);
