@@ -37,7 +37,6 @@ final readonly class UserMutations
 
     public function delete($root, array $args)
     {
-        // Ambil data user dulu sebelum dihapus
         $user = Http::get("http://user-service:8001/api/users/{$args['id']}")->json();
 
         $response = Http::delete("http://user-service:8001/api/users/{$args['id']}");

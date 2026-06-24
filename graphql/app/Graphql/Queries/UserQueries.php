@@ -17,21 +17,21 @@ final readonly class UserQueries
         $response = Http::get('http://user-service:8001/api/users');
 
         if ($response->successful()) {
-            return $response->json(); // Mengembalikan daftar users
+            return $response->json();
         }
 
-        return []; // Kembalikan array kosong jika gagal
+        return [];
     }
 
     public function find($root, array $args)
     {
-        
+
         $response = Http::get('http://user-service:8001/api/users/' . $args['id']);
 
         if ($response->successful()) {
-            return $response->json(); // Mengembalikan satu user
+            return $response->json();
         }
 
-        return null; // Kembalikan null jika user tidak ditemukan
+        return null;
     }
 }

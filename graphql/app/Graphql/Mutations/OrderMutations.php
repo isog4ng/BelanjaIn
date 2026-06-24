@@ -11,7 +11,7 @@ final readonly class OrderMutations
         $response = Http::post('http://order-service:8003/api/order', $args['input']);
 
         if ($response->successful()) {
-            // Order API mengembalikan data order
+            
             return $response->json('data') ?? $response->json();
         }
         throw new \Exception('Gagal membuat order: ' . $response->body());

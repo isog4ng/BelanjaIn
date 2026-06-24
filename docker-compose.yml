@@ -97,3 +97,15 @@ services:
       - "8000:8000"
     command: sh -c "php artisan config:clear && php artisan serve --host=0.0.0.0 --port=8000"
 
+  # 9. Review Service (Port 8004)
+  review-service:
+    build: .
+    volumes:
+      - ./review-service:/app
+    ports:
+      - "8004:8004"
+    command: sh -c "php artisan config:clear && php artisan serve --host=0.0.0.0 --port=8004"
+    environment:
+      DB_HOST: db
+    depends_on:
+      - db

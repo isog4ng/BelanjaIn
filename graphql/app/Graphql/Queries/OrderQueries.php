@@ -11,7 +11,6 @@ final readonly class OrderQueries
         $response = Http::get('http://order-service:8003/api/order');
 
         if ($response->successful()) {
-            // Karena Order API Anda mengembalikan 'data' => [...]
             return $response->json('data') ?? [];
         }
         return [];

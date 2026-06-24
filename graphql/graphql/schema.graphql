@@ -33,6 +33,17 @@ type Order {
   updated_at: String
 }
 
+type Review {
+  id: ID!
+  user_id: Int!
+  product_id: Int!
+  order_id: String!
+  rating: Int!
+  comment: String
+  created_at: String
+  updated_at: String
+}
+
 # ─────────────────────────────────────────────
 # Input Types
 # ─────────────────────────────────────────────
@@ -72,6 +83,19 @@ input UpdateOrderInput {
   status_pesanan: String!
 }
 
+input CreateReviewInput {
+  user_id: Int!
+  product_id: Int!
+  order_id: String!
+  rating: Int!
+  comment: String
+}
+input UpdateReviewInput {
+  id: ID!
+  rating: Int
+  comment: String
+}
+
 # ─────────────────────────────────────────────
 # Queries
 # ─────────────────────────────────────────────
@@ -84,6 +108,9 @@ type Query {
 
   orders: [Order!]!   @field(resolver: "App\\GraphQL\\Queries\\OrderQueries@all")
   order(id: ID!): Order  @field(resolver: "App\\GraphQL\\Queries\\OrderQueries@find")
+
+  reviews: [Review!]!   @field(resolver: "App\\GraphQL\\Queries\\ReviewQueries@all")
+  review(id: ID!): Review  @field(resolver: "App\\GraphQL\\Queries\\ReviewQueries@find")
 }
 
 # ─────────────────────────────────────────────
@@ -100,4 +127,8 @@ type Mutation {
 
   createOrder(input: CreateOrderInput!): Order    @field(resolver: "App\\GraphQL\\Mutations\\OrderMutations@create")
   updateOrder(input: UpdateOrderInput!): Order    @field(resolver: "App\\GraphQL\\Mutations\\OrderMutations@update")
+
+  createReview(input: CreateReviewInput!): Review    @field(resolver: "App\\GraphQL\\Mutations\\ReviewMutations@create")
+  updateReview(input: UpdateReviewInput!): Review    @field(resolver: "App\\GraphQL\\Mutations\\ReviewMutations@update")
+  deleteReview(id: ID!): Review                      @field(resolver: "App\\GraphQL\\Mutations\\ReviewMutations@delete")
 }

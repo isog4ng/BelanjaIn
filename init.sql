@@ -1,3 +1,4 @@
 CREATE DATABASE "user";
 CREATE DATABASE "product";
 CREATE DATABASE "order";
+CREATE DATABASE "review";

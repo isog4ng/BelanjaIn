@@ -35,7 +35,7 @@ final readonly class ProductMutations
 
     public function delete($root, array $args)
     {
-        // Ambil data produk dulu sebelum dihapus
+        
         $productResponse = Http::get("http://product-service:8002/api/products/{$args['id']}");
         $product = $productResponse->json();
 
